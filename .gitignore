@@ -19,3 +19,9 @@
 **/modelo_*.xml
 __pycache__/
 *.py[cod]
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+

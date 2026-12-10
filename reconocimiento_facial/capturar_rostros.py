@@ -3,7 +3,7 @@ import os
 import sys
 
 CARPETA_DATASET = os.path.join(os.path.dirname(__file__), "dataset")
-CANTIDAD_FOTOS = 1000           
+CANTIDAD_FOTOS = 1200           
 TAMANO_ROSTRO = (100, 100)      
 
 INTERVALO_FRAMES = 2

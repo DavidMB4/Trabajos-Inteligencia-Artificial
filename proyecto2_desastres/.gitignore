@@ -1,0 +1,16 @@
+# Datasets pesados y videos (no subir a Git)
+datasets/
+dataset/
+videos_tsunami/
+imagenes_prueba/
+
+# Modelos entrenados
+*.h5
+*.keras
+
+# Entorno virtual y caché
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/

@@ -17,8 +17,8 @@ from typing import List, Optional, Tuple
 import numpy as np
 import pygame
 
-from modelo_dt import entrenar_dt, predecir_dt
-from modelo_mlp import entrenar_mlp, predecir_mlp
+from modelo_dt import cargar_dt, entrenar_dt, hay_dt_guardado, predecir_dt
+from modelo_mlp import cargar_mlp, entrenar_mlp, hay_mlp_guardado, predecir_mlp
 
 BASE_W, BASE_H = 1280, 800
 WINDOW_FRACTION = 0.90
@@ -345,13 +345,16 @@ class Juego:
             b1_dx, b1_dy, d1, b1_vx, b1_vy,
             b2_dx, b2_dy, d2, b2_vx, b2_vy,
             ch_dx, ch_dy, cd, ch_dx / cd, ch_dy / cd,
-            px - self.w / 2.0, py - self.h / 2.0,
+            px / self.w, (self.w - px) / self.w,
+            py / self.h, (self.h - py) / self.h,
         ]
 
     def _preparar_dataset(self) -> Tuple[np.ndarray, np.ndarray]:
         X = []
         y = []
         for s in self.datos:
+            if s.accion == 0:
+                continue
             X.append(self._extraer_features(
                 s.ball1_dx, s.ball1_dy, s.ball1_vx, s.ball1_vy,
                 s.ball2_dx, s.ball2_dy, s.ball2_vx, s.ball2_vy,
@@ -380,23 +383,23 @@ class Juego:
         return np.array([feats], dtype=np.float32)
 
     def entrenar_arbol(self) -> str:
-        if len(self.datos) < 50:
-            return f"Pocos datos ({len(self.datos)}). Juega en manual o presiona L para cargar CSV."
-
         X, y = self._preparar_dataset()
+        if len(X) < 50:
+            return f"Pocos datos activos ({len(X)}). Juega en manual o presiona L para cargar CSV."
+
         dt, acc = entrenar_dt(X, y)
 
         self.modelo_dt = dt
         self.modelo = dt
         self.tipo_modelo = "DT"
         self.modelo_entrenado = True
-        return f"Arbol entrenado con exito. Precision en test: {acc:.1f}%"
+        return f"Arbol entrenado y guardado. Precision en test: {acc:.1f}%"
 
     def entrenar_mlp(self) -> str:
-        if len(self.datos) < 50:
-            return f"Pocos datos ({len(self.datos)}). Juega en manual o presiona L para cargar CSV."
-
         X, y = self._preparar_dataset()
+        if len(X) < 50:
+            return f"Pocos datos activos ({len(X)}). Juega en manual o presiona L para cargar CSV."
+
         model, scaler, acc = entrenar_mlp(X, y)
 
         self.modelo_mlp = model
@@ -404,7 +407,28 @@ class Juego:
         self.modelo = model
         self.tipo_modelo = "MLP"
         self.modelo_entrenado = True
-        return f"Red Neuronal entrenada con exito. Precision en test: {acc:.1f}%"
+        return f"Red Neuronal entrenada y guardada. Precision en test: {acc:.1f}%"
+
+    def cargar_arbol(self) -> str:
+        dt = cargar_dt()
+        if dt is None:
+            return "No hay Arbol guardado. Entrena primero con 1."
+        self.modelo_dt = dt
+        self.modelo = dt
+        self.tipo_modelo = "DT"
+        self.modelo_entrenado = True
+        return "Arbol cargado y activado para Modo Auto."
+
+    def cargar_red(self) -> str:
+        model, scaler = cargar_mlp()
+        if model is None:
+            return "No hay Red Neuronal guardada. Entrena primero con 2."
+        self.modelo_mlp = model
+        self.scaler_mlp = scaler
+        self.modelo = model
+        self.tipo_modelo = "MLP"
+        self.modelo_entrenado = True
+        return "Red Neuronal cargada y activada para Modo Auto."
 
     def cargar_csv(self) -> str:
         ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), CSV_NAME)
@@ -455,13 +479,15 @@ class Juego:
         titulo = self.fuente.render("MENU — Esquivar con IA", True, self.BLANCO)
         self.pantalla.blit(titulo, (self.w // 2 - titulo.get_width() // 2, int(40 * self.scale)))
 
-        st_dt = "Listo" if self.modelo_dt is not None else "No entrenado"
-        st_mlp = "Listo" if self.modelo_mlp is not None else "No entrenado"
+        st_dt = "Listo" if self.modelo_dt is not None else ("Guardado" if hay_dt_guardado() else "No entrenado")
+        st_mlp = "Listo" if self.modelo_mlp is not None else ("Guardado" if hay_mlp_guardado() else "No entrenado")
 
         lineas = [
             "M — Modo Manual",
-            f"1 — Entrenar / Usar Arbol de Decision (DT)  -> [{st_dt}]",
-            f"2 — Entrenar / Usar Red Neuronal (MLP)        -> [{st_mlp}]",
+            f"1 — Entrenar y guardar Arbol (DT)        -> [{st_dt}]",
+            f"2 — Entrenar y guardar Red Neuronal (MLP) -> [{st_mlp}]",
+            "3 — Cargar y usar Arbol guardado (DT)",
+            "4 — Cargar y usar Red Neuronal guardada (MLP)",
             f"A — Modo Auto (jugar con modelo: {self.tipo_modelo})",
             "C — Exportar dataset a CSV",
             "L — Cargar dataset desde CSV",
@@ -502,7 +528,7 @@ class Juego:
                         esperando = False
                     elif e.key == pygame.K_a:
                         if not self.modelo_entrenado or self.modelo is None:
-                            msg = "Primero entrena un modelo con la tecla 1 o 2."
+                            msg = "Primero entrena (1/2) o carga (3/4) un modelo."
                         else:
                             self.modo_auto = True
                             self.colisiones = 0
@@ -512,6 +538,10 @@ class Juego:
                         msg = self.entrenar_arbol()
                     elif e.key in (pygame.K_2, pygame.K_KP2):
                         msg = self.entrenar_mlp()
+                    elif e.key in (pygame.K_3, pygame.K_KP3):
+                        msg = self.cargar_arbol()
+                    elif e.key in (pygame.K_4, pygame.K_KP4):
+                        msg = self.cargar_red()
                     elif e.key == pygame.K_l:
                         msg = self.cargar_csv()
                     elif e.key == pygame.K_b:

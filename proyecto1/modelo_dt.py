@@ -17,7 +17,7 @@ def entrenar_dt(X: np.ndarray, y: np.ndarray):
         X, y, test_size=0.2, random_state=42
     )
 
-    dt = DecisionTreeClassifier(max_depth=12, min_samples_leaf=3, random_state=42)
+    dt = DecisionTreeClassifier(max_depth=6, min_samples_leaf=20, random_state=42)
     dt.fit(X_train, y_train)
     acc = dt.score(X_test, y_test) * 100
     joblib.dump(dt, RUTA_DT)

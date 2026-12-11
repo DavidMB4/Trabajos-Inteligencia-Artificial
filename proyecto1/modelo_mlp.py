@@ -9,6 +9,7 @@ from sklearn.preprocessing import StandardScaler
 try:
     from tensorflow.keras.layers import Dense, Input
     from tensorflow.keras.models import Sequential, load_model
+    from tensorflow.keras.regularizers import l2
     HAS_TF = True
 except Exception:
     HAS_TF = False
@@ -37,8 +38,8 @@ def entrenar_mlp(X: np.ndarray, y: np.ndarray):
     if HAS_TF:
         model = Sequential([
             Input(shape=(X.shape[1],)),
-            Dense(64, activation='relu'),
-            Dense(32, activation='relu'),
+            Dense(64, activation='relu', kernel_regularizer=l2(0.01)),
+            Dense(32, activation='relu', kernel_regularizer=l2(0.01)),
             Dense(9, activation='softmax')
         ])
         model.compile(
@@ -46,12 +47,12 @@ def entrenar_mlp(X: np.ndarray, y: np.ndarray):
             loss='sparse_categorical_crossentropy',
             metrics=['accuracy']
         )
-        model.fit(X_train_s, y_train, epochs=45, batch_size=32, verbose=0)
+        model.fit(X_train_s, y_train, epochs=25, batch_size=32, verbose=0)
         _, acc = model.evaluate(X_test_s, y_test, verbose=0)
         acc = acc * 100
         model.save(RUTA_MLP_KERAS)
     else:
-        model = MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=300, random_state=42)
+        model = MLPClassifier(hidden_layer_sizes=(64, 32), alpha=0.1, max_iter=200, random_state=42)
         model.fit(X_train_s, y_train)
         acc = model.score(X_test_s, y_test) * 100
         joblib.dump(model, RUTA_MLP_SK)

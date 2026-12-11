@@ -353,8 +353,6 @@ class Juego:
         X = []
         y = []
         for s in self.datos:
-            if s.accion == 0:
-                continue
             X.append(self._extraer_features(
                 s.ball1_dx, s.ball1_dy, s.ball1_vx, s.ball1_vy,
                 s.ball2_dx, s.ball2_dy, s.ball2_vx, s.ball2_vy,
@@ -385,7 +383,7 @@ class Juego:
     def entrenar_arbol(self) -> str:
         X, y = self._preparar_dataset()
         if len(X) < 50:
-            return f"Pocos datos activos ({len(X)}). Juega en manual o presiona L para cargar CSV."
+            return f"Pocos datos ({len(X)}). Juega en manual o presiona L para cargar CSV."
 
         dt, acc = entrenar_dt(X, y)
 
@@ -398,7 +396,7 @@ class Juego:
     def entrenar_mlp(self) -> str:
         X, y = self._preparar_dataset()
         if len(X) < 50:
-            return f"Pocos datos activos ({len(X)}). Juega en manual o presiona L para cargar CSV."
+            return f"Pocos datos ({len(X)}). Juega en manual o presiona L para cargar CSV."
 
         model, scaler, acc = entrenar_mlp(X, y)
 

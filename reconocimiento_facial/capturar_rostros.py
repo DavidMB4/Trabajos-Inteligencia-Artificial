@@ -19,21 +19,19 @@ if face_cascade.empty():
 
 
 def main():
-    print("=" * 60)
-    print("  CAPTURA DE ROSTROS PARA DATASET (WEBCAM O VIDEO)")
-    print("=" * 60)
+    print("Captura de rostros")
 
     nombre_persona = input("Ingresa el nombre de la persona: ").strip()
     while not nombre_persona:
         nombre_persona = input("El nombre no puede estar vacío: ").strip()
 
-    print("\nSelecciona el origen:")
-    print(" [0] Cámara Web en vivo")
-    print(" [1] Archivo de video")
-    opcion = input("Opción: ").strip()
+    print("\nOrigen:")
+    print(" [0] Camara web")
+    print(" [1] Video")
+    opcion = input("Opcion: ").strip()
 
     if opcion == "1":
-        ruta_video = input("Ingresa la ruta completa o nombre del archivo de video: ").strip("\"' ")
+        ruta_video = input("Ruta o nombre del video: ").strip("\"' ")
         if not os.path.exists(ruta_video):
             print(f"Error: El archivo '{ruta_video}' no existe.")
             return
@@ -49,17 +47,12 @@ def main():
 
     cap = cv.VideoCapture(fuente)
     if not cap.isOpened():
-        print(f"Error: No se pudo abrir la fuente de video: {fuente}")
+        print(f"Error: No se pudo abrir '{fuente}'")
         return
 
-    print("\n" + "-" * 60)
-    print(f"Directorio de guardado: {carpeta_persona}")
-    print(f"Fotos previas encontradas: {contador}")
-    print(f"Meta total: {CANTIDAD_FOTOS} fotos")
-    print("Controles:")
-    print("  - [ESPACIO]: Pausar / Reanudar captura")
-    print("  - [ESC]: Salir y guardar progreso")
-    print("-" * 60)
+    print(f"\nGuardando en: {carpeta_persona}")
+    print(f"Fotos previas: {contador} | Meta: {CANTIDAD_FOTOS}")
+    print("Controles: [ESPACIO] pausar/reanudar | [ESC] salir")
 
     frame_num = 0
     pausado = False
@@ -68,7 +61,7 @@ def main():
         if not pausado:
             ret, frame = cap.read()
             if not ret:
-                print("\nℹ️ Fin del video o la cámara dejó de responder.")
+                print("\nFin del video o camara.")
                 break
             frame_num += 1
         else:
@@ -86,51 +79,40 @@ def main():
         )
 
         for (x, y, w, h) in rostros:
-            # 1. Recortamos y redimensionamos siempre para poder mostrar la ventanita
             rostro_roi = gray[y:y+h, x:x+w]
             rostro_resized = cv.resize(rostro_roi, TAMANO_ROSTRO, interpolation=cv.INTER_CUBIC)
 
-            # 2. Solo guardamos en disco en los frames indicados por el intervalo
             if not pausado and (frame_num % INTERVALO_FRAMES == 0):
                 archivo = os.path.join(carpeta_persona, f"rostro_{contador:04d}.jpg")
                 cv.imwrite(archivo, rostro_resized)
                 contador += 1
 
-            # Dibujar en pantalla
             color = (0, 165, 255) if pausado else (0, 255, 0)
             cv.rectangle(frame, (x, y), (x+w, y+h), color, 2)
             cv.putText(frame, f"{nombre_persona}: {contador}/{CANTIDAD_FOTOS}", (x, y - 10),
                        cv.FONT_HERSHEY_SIMPLEX, 0.65, color, 2)
 
-            # Mostrar la ventanita pequeña con el recorte
-            cv.imshow("Recorte de Cara (100x100)", rostro_resized)
+            cv.imshow("Recorte", rostro_resized)
 
             if contador >= CANTIDAD_FOTOS:
                 break
 
         if pausado:
-            cv.putText(frame, "PAUSADO (Presiona ESPACIO para continuar)", (20, 40),
+            cv.putText(frame, "PAUSADO", (20, 40),
                        cv.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
-        else:
-            cv.putText(frame, "Mueve la cabeza despacio y varia expresiones", (20, 30),
-                       cv.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1)
 
-        cv.imshow("Captura de Rostros (Eigenfaces Dataset)", frame)
+        cv.imshow("Captura de Rostros", frame)
 
         tecla = cv.waitKey(1) & 0xFF
-        if tecla == 27:  # ESC
-            print("\nCaptura cancelada por el usuario.")
+        if tecla == 27:
             break
-        elif tecla == ord(' '):  # ESPACIO
+        elif tecla == ord(' '):
             pausado = not pausado
 
     cap.release()
     cv.destroyAllWindows()
 
-    print("=" * 60)
-    print(f"✅ Finalizado para '{nombre_persona}'.")
-    print(f"Total acumulado: {contador} fotos en {carpeta_persona}")
-    print("=" * 60)
+    print(f"\nTerminado para '{nombre_persona}'. Total: {contador} fotos en {carpeta_persona}")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,8 @@
     "incendio",
     "inundacion",
     "terremoto",
-    "tornado"
+    "tornado",
+    "tsunami"
   ],
   "img_height": 64,
   "img_width": 64

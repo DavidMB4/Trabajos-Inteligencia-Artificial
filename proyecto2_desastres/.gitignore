@@ -1,8 +1,18 @@
 # Datasets pesados y videos (no subir a Git)
 datasets/
 dataset/
+dataset_imagenes/
+dataset_respaldo/
 videos_tsunami/
 imagenes_prueba/
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.webm
+*.wmv
+*.m4v
+*.flv
 
 # Modelos entrenados
 *.h5

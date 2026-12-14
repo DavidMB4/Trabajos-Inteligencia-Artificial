@@ -11,12 +11,14 @@
 # (Las imágenes en la carpeta 'imagenes/' para los .md SÍ se conservan)
 # ==========================================
 **/dataset/
+**/dataset_raw/
 
 # ==========================================
 # Ignorar modelos entrenados pesados (.xml)
 # (El clasificador haarcascade sí se conserva)
 # ==========================================
 **/modelo_*.xml
+**/respaldo_modelos/
 __pycache__/
 *.py[cod]
 
@@ -24,4 +26,34 @@ __pycache__/
 .venv/
 venv/
 env/
+
+# ==========================================
+# Ignorar imágenes, datasets y modelos de proyecto2_desastres
+# (Sin afectar a otros proyectos)
+# ==========================================
+proyecto2_desastres/dataset/
+proyecto2_desastres/dataset_imagenes/
+proyecto2_desastres/dataset_respaldo/
+proyecto2_desastres/datasets/
+proyecto2_desastres/Tsunamis/
+proyecto2_desastres/imagenes_prueba/
+proyecto2_desastres/videos_tsunami/
+proyecto2_desastres/**/*.mp4
+proyecto2_desastres/**/*.avi
+proyecto2_desastres/**/*.mkv
+proyecto2_desastres/**/*.mov
+proyecto2_desastres/**/*.webm
+proyecto2_desastres/**/*.wmv
+proyecto2_desastres/**/*.m4v
+proyecto2_desastres/**/*.flv
+proyecto2_desastres/**/*.jpg
+proyecto2_desastres/**/*.jpeg
+proyecto2_desastres/**/*.png
+proyecto2_desastres/**/*.webp
+proyecto2_desastres/**/*.bmp
+proyecto2_desastres/**/*.tiff
+proyecto2_desastres/*.h5
+proyecto2_desastres/*.keras
+proyecto2_desastres/.ipynb_checkpoints/
+
 

@@ -1,5 +1,3 @@
-"""Organiza, balancea y redimensiona dataset_imagenes/raw/ hacia 64x64/ y dataset/."""
-
 from collections import defaultdict
 import os
 import random
@@ -12,7 +10,6 @@ CARPETA_64X64 = os.path.join(BASE_DIR, "dataset_imagenes", "64x64")
 CARPETA_SALIDA = os.path.join(BASE_DIR, "dataset")
 CARPETA_PRUEBAS = os.path.join(BASE_DIR, "imagenes_prueba")
 
-# Resolución uniforme (ancho, alto) que usará la CNN
 IMG_WIDTH = 64
 IMG_HEIGHT = 64
 MAX_IMAGENES_POR_CLASE = 1500
@@ -128,7 +125,7 @@ def apartar_para_pruebas(clase: str, rutas: list[str]) -> list[str]:
         else:
             restantes.append(ruta)
 
-    print(f"  [PRUEBAS] Apartadas {guardadas_prueba} imágenes reales en imagenes_prueba/{clase}/")
+    print(f"  Apartadas {guardadas_prueba} imágenes en imagenes_prueba/{clase}/")
     return restantes
 
 
@@ -205,7 +202,7 @@ def procesar_clase(clase: str, ruta_origen: str) -> tuple[int, int, int, bool]:
         rng = random.Random(42)
         idx = 0
         max_intentos = MAX_IMAGENES_POR_CLASE * 3
-        print(f"  [AUMENTO] Completando {clase} de {guardadas} a {MAX_IMAGENES_POR_CLASE} con Data Augmentation...")
+        print(f"  Completando {clase} de {guardadas} a {MAX_IMAGENES_POR_CLASE}...")
         while guardadas < MAX_IMAGENES_POR_CLASE and idx < max_intentos:
             ruta_base = rutas_validas[idx % len(rutas_validas)]
             try:
@@ -228,29 +225,22 @@ def procesar_clase(clase: str, ruta_origen: str) -> tuple[int, int, int, bool]:
 
 
 def main() -> None:
-    print("=" * 65)
-    print(f"PREPARANDO DATASET EN: {CARPETA_64X64}")
-    print(f"Y COPIANDO PARA ENTRENAR EN: {CARPETA_SALIDA}")
-    print(f"Resolución objetivo: {IMG_WIDTH}x{IMG_HEIGHT} RGB | Límite/clase: {MAX_IMAGENES_POR_CLASE}")
-    print("=" * 65)
+    print(f"Preparando dataset: {CARPETA_64X64} -> {CARPETA_SALIDA} ({IMG_WIDTH}x{IMG_HEIGHT}, max {MAX_IMAGENES_POR_CLASE})")
 
     total = 0
     for clase, ruta_origen in FUENTES_CLASES.items():
         disponibles, guardadas, errores, conservada = procesar_clase(clase, ruta_origen)
         total += guardadas
         if conservada:
-            estado = "CONSERVADA (ya lista)"
+            estado = "conservada"
         else:
-            estado = "OK" if guardadas > 0 else "VACÍA (falta origen)"
+            estado = "ok" if guardadas > 0 else "vacía"
         print(
             f"  - {clase:<11} | disponibles: {disponibles:>5} | guardadas: {guardadas:>4} "
             f"| errores: {errores:>2} | {estado}"
         )
 
-    print("-" * 65)
-    print(f"Total de imágenes listas para entrenar: {total}")
-    if total > 0:
-        print("Siguiente paso: abre y ejecuta 'CNN_desastres.ipynb'")
+    print(f"Total listo: {total}")
 
 
 if __name__ == "__main__":

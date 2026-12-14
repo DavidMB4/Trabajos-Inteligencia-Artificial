@@ -39,8 +39,8 @@ def main():
             if img is None:
                 continue
 
-            if img.shape != (100, 100):
-                img = cv.resize(img, (100, 100), interpolation=cv.INTER_CUBIC)
+            if img.shape != (32, 32):
+                img = cv.resize(img, (32, 32), interpolation=cv.INTER_AREA)
 
             labels.append(label_id)
             faces_data.append(img)

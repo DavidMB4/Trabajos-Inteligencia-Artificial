@@ -1,5 +1,3 @@
-"""Detección de desastres naturales en video o webcam usando la CNN entrenada."""
-
 from collections import deque
 import json
 import os
@@ -67,7 +65,6 @@ def seleccionar_fuente():
     if opc in ("1", ""):
         ruta_raw = input(f"Ruta del video (Enter = '{VIDEO_DEFECTO}'): ")
     else:
-        # Si el usuario pegó directamente la ruta en lugar de '1'
         ruta_raw = opc
 
     ruta = resolver_ruta_video(ruta_raw)
@@ -95,9 +92,7 @@ def predecir_frame(modelo, frame, img_w: int, img_h: int) -> np.ndarray:
 
 
 def main() -> None:
-    print("=" * 62)
-    print("  DETECCIÓN DE DESASTRES NATURALES EN VIDEO (CNN)")
-    print("=" * 62)
+    print("--- Detección de desastres en video ---")
 
     modelo, clases, img_w, img_h = cargar_modelo_y_clases()
     print(f"Clases cargadas ({len(clases)}): {clases}")
@@ -118,12 +113,7 @@ def main() -> None:
     frame_num = 0
     probs_promedio = np.zeros(len(clases), dtype=np.float32)
 
-    print("\nControles:")
-    print("  - [ESPACIO]: Pausar / Reanudar")
-    print("  - [D]: Adelantar 3 segundos")
-    print("  - [+ / -]: Subir o bajar umbral de confianza")
-    print("  - [ESC]: Salir")
-    print("-" * 62)
+    print("Controles: [ESPACIO] Pausa | [D] +3s | [+/-] Umbral | [ESC] Salir")
 
     frame_actual = None
     while True:
@@ -158,7 +148,6 @@ def main() -> None:
             idx_2 = int(orden[1])
             segundo = f"2da opcion: {clases[idx_2]} ({probs_promedio[idx_2] * 100:.0f}%)  |  "
 
-        # Barra superior oscura con el resultado y controles
         cv.rectangle(vista, (0, 0), (vista.shape[1], 76), (18, 18, 18), -1)
         cv.putText(vista, texto_principal, (15, 34), cv.FONT_HERSHEY_SIMPLEX, 0.95, color, 2, cv.LINE_AA)
         estado_pausa = " [PAUSADO]" if pausado else ""

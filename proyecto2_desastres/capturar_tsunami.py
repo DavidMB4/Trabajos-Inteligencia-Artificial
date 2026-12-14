@@ -1,5 +1,3 @@
-"""Captura interactiva de frames desde video hacia dataset_imagenes/raw/<desastre>/ (meta: 1500)."""
-
 import os
 import cv2 as cv
 
@@ -57,9 +55,7 @@ def ajustar_para_vista(frame, max_ancho: int = 960):
 
 
 def main() -> None:
-    print("=" * 60)
-    print("  CAPTURA DE FRAMES RAW PARA DATASET")
-    print("=" * 60)
+    print("--- Captura de frames para dataset ---")
 
     desastre = seleccionar_desastre()
     print(f"-> Seleccionado: {desastre}")
@@ -112,13 +108,10 @@ def main() -> None:
     total_frames = int(cap.get(cv.CAP_PROP_FRAME_COUNT))
     paso = max(1.0, (total_frames - 1) / objetivo_video) if total_frames > 0 else 4.0
 
-    print("\n" + "-" * 60)
+    print("\n--- Iniciando ---")
     print(f"Carpeta destino: {carpeta_desastre}")
-    print(f"Previas: {contador} | A capturar de este video: {objetivo_video} | Meta: {CANTIDAD_FOTOS}")
-    print("Controles:")
-    print("  - [ESPACIO]: Pausar / Reanudar video")
-    print("  - [ESC]: Salir y guardar progreso")
-    print("-" * 60)
+    print(f"Previas: {contador} | A capturar: {objetivo_video} | Meta: {CANTIDAD_FOTOS}")
+    print("Controles: [ESPACIO] Pausar/Reanudar | [ESC] Salir")
 
     capturadas_sesion = 0
     indice_frame = 0
@@ -168,11 +161,7 @@ def main() -> None:
     cap.release()
     cv.destroyAllWindows()
 
-    print("=" * 60)
-    print(f"Finalizado para '{desastre}'.")
-    print(f"Capturadas en esta sesión: {capturadas_sesion}")
-    print(f"Total acumulado en raw: {contador} fotos en {carpeta_desastre}")
-    print("=" * 60)
+    print(f"\nListo para '{desastre}'. Capturadas: {capturadas_sesion} | Total en raw: {contador}")
 
 
 if __name__ == "__main__":

@@ -27,10 +27,7 @@ __pycache__/
 venv/
 env/
 
-# ==========================================
-# Ignorar imágenes, datasets y modelos de proyecto2_desastres
-# (Sin afectar a otros proyectos)
-# ==========================================
+# Proyecto 2 (desastres)
 proyecto2_desastres/dataset/
 proyecto2_desastres/dataset_imagenes/
 proyecto2_desastres/dataset_respaldo/

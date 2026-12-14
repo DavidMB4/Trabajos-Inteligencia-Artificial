@@ -1,5 +1,3 @@
-"""Visor web local para revisar y descartar subcarpetas de videos en segundos."""
-
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
@@ -321,7 +319,7 @@ class RevisorHandler(BaseHTTPRequestHandler):
             if os.path.exists(destino):
                 shutil.rmtree(destino)
             shutil.move(origen, destino)
-            print(f"[DESCARTADA] {clase}/{subcarpeta} -> datasets/_descartadas/{clase}/{subcarpeta}")
+            print(f"Descartada: {clase}/{subcarpeta}")
             self._enviar_json(200, {"ok": True})
             return
 
@@ -333,7 +331,7 @@ class RevisorHandler(BaseHTTPRequestHandler):
                 return
             os.makedirs(os.path.dirname(destino), exist_ok=True)
             shutil.move(origen, destino)
-            print(f"[RESTAURADA] {clase}/{subcarpeta}")
+            print(f"Restaurada: {clase}/{subcarpeta}")
             self._enviar_json(200, {"ok": True})
             return
 
@@ -348,12 +346,9 @@ def main() -> None:
 
     servidor = ThreadingHTTPServer(("127.0.0.1", PUERTO), RevisorHandler)
     url = f"http://127.0.0.1:{PUERTO}/"
-    print("=" * 60)
-    print(f"Visor rápido listo en: {url}")
-    print(f"Clases encontradas: {', '.join(clases)}")
-    print("Las carpetas descartadas se mueven a datasets/_descartadas/")
-    print("Presiona Ctrl+C en esta consola cuando termines.")
-    print("=" * 60)
+    print(f"Visor listo en: {url}")
+    print(f"Clases: {', '.join(clases)}")
+    print("Presiona Ctrl+C para cerrar.")
     webbrowser.open(url)
     try:
         servidor.serve_forever()

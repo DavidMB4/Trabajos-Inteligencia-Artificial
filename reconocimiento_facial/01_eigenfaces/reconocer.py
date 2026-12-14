@@ -13,7 +13,7 @@ if not os.path.exists(CASCADE_PATH):
     CASCADE_PATH = cv.data.haarcascades + "haarcascade_frontalface_alt2.xml"
 
 # En Eigenfaces: menor distancia = mas parecido
-THRESHOLD = 2800
+THRESHOLD = 1500
 
 def main():
     global THRESHOLD
@@ -85,7 +85,7 @@ def main():
             sin_rostro = 0
 
         for (x, y, w, h) in rostros:
-            roi = cv.resize(gray[y:y + h, x:x + w], (100, 100), interpolation=cv.INTER_CUBIC)
+            roi = cv.resize(gray[y:y + h, x:x + w], (32, 32), interpolation=cv.INTER_AREA)
             label_id, confidence = face_recognizer.predict(roi)
 
             if len(rostros) == 1:
@@ -119,10 +119,10 @@ def main():
         if tecla == 27:
             break
         elif tecla == ord('+') or tecla == ord('='):
-            THRESHOLD += 200
+            THRESHOLD += 100
             print(f"Nuevo umbral: {THRESHOLD}")
         elif tecla == ord('-'):
-            THRESHOLD = max(200, THRESHOLD - 200)
+            THRESHOLD = max(100, THRESHOLD - 100)
             print(f"Nuevo umbral: {THRESHOLD}")
 
     cap.release()
